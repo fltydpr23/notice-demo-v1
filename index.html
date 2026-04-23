@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --ink:#0a0a0f;
+    --ink-soft:rgba(10,10,15,0.55);
+    --ink-faint:rgba(10,10,15,0.25);
+    --paper:#06060c;
+    --surface:rgba(255,255,255,0.04);
+    --surface-mid:rgba(255,255,255,0.07);
+    --surface-hi:rgba(255,255,255,0.11);
+    --glow-a:rgba(140,120,255,0.18);
+    --glow-b:rgba(80,180,200,0.12);
+    --accent:#a899f5;
+    --accent-dim:rgba(168,153,245,0.6);
+    --teal:#7ecdc8;
+    --text:#e8e4f0;
+    --text-soft:rgba(232,228,240,0.55);
+    --text-faint:rgba(232,228,240,0.3);
+    --font-display:'Instrument Serif',serif;
+    --font-body:'DM Sans',sans-serif;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  nav{
+    position:fixed;top:0;left:0;right:0;
+    z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.5rem 3rem;
+  }
+  .nav-logo{
+    font-family:var(--font-display);
+    font-size:1.3rem;
+    color:var(--text);
+    letter-spacing:0.02em;
+    opacity:0.9;
+  }
+  .nav-links{display:flex;gap:2rem;align-items:center}
+  .nav-links a{
+    font-size:0.82rem;
+    color:var(--text-soft);
+    text-decoration:none;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    transition:color 0.3s;
+  }
+  .nav-links a:hover{color:var(--text)}
+  .nav-cta{
+    font-size:0.82rem;
+    background:var(--surface-hi);
+    border:0.5px solid rgba(255,255,255,0.15);
+    color:var(--text);
+    padding:0.55rem 1.4rem;
+    border-radius:100px;
+    text-decoration:none;
+    letter-spacing:0.04em;
+    transition:background 0.3s, border-color 0.3s;
+  }
+  .nav-cta:hover{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.25)}
+  #hero{
+    position:relative;
+    height:100vh;
+    min-height:700px;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    text-align:center;
+    overflow:hidden;
+  }
+  .hero-canvas{position:absolute;inset:0;pointer-events:none}
+  .orb{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(80px);
+    animation:drift 18s ease-in-out infinite;
+  }
+  .orb-a{
+    width:600px;height:600px;
+    background:radial-gradient(circle,rgba(130,100,255,0.22) 0%,transparent 70%);
+    top:-10%;left:10%;
+    animation-delay:0s;
+  }
+  .orb-b{
+    width:400px;height:400px;
+    background:radial-gradient(circle,rgba(80,200,210,0.15) 0%,transparent 70%);
+    bottom:5%;right:15%;
+    animation-delay:-6s;
+  }
+  .orb-c{
+    width:300px;height:300px;
+    background:radial-gradient(circle,rgba(200,160,255,0.12) 0%,transparent 70%);
+    top:40%;left:60%;
+    animation-delay:-12s;
+  }
+  @keyframes drift{
+    0%,100%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(-40px,60px) scale(1.05)}
+    66%{transform:translate(50px,-30px) scale(0.97)}
+  }
+  .particles{position:absolute;inset:0;pointer-events:none}
+  .particle{
+    position:absolute;
+    width:2px;height:2px;
+    background:rgba(255,255,255,0.4);
+    border-radius:50%;
+    animation:float-up linear infinite;
+  }
+  @keyframes float-up{
+    0%{transform:translateY(100vh) translateX(0);opacity:0}
+    10%{opacity:1}
+    90%{opacity:0.5}
+    100%{transform:translateY(-20px) translateX(var(--drift));opacity:0}
+  }
+  .hero-content{position:relative;z-index:2;max-width:760px;padding:0 2rem}
+  .hero-eyebrow{
+    font-size:0.75rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent-dim);
+    margin-bottom:2rem;
+    opacity:0;
+    animation:fade-up 1s 0.5s forwards;
+  }
+  .hero-headline{
+    font-family:var(--font-display);
+    font-size:clamp(3rem,7vw,5.5rem);
+    line-height:1.08;
+    color:var(--text);
+    font-weight:400;
+    margin-bottom:1.5rem;
+    opacity:0;
+    animation:fade-up 1s 0.8s forwards;
+  }
+  .hero-headline em{font-style:italic;color:var(--accent)}
+  .hero-sub{
+    font-size:1.05rem;
+    color:var(--text-soft);
+    font-weight:300;
+    max-width:480px;
+    margin:0 auto 3rem;
+    opacity:0;
+    animation:fade-up 1s 1.1s forwards;
+  }
+  .hero-actions{
+    display:flex;gap:1rem;justify-content:center;align-items:center;
+    opacity:0;
+    animation:fade-up 1s 1.4s forwards;
+  }
+  .btn-primary{
+    background:var(--accent);
+    color:#0a0a0f;
+    border:none;
+    padding:0.85rem 2.2rem;
+    border-radius:100px;
+    font-family:var(--font-body);
+    font-size:0.9rem;
+    font-weight:500;
+    cursor:pointer;
+    letter-spacing:0.02em;
+    transition:opacity 0.3s, transform 0.2s;
+  }
+  .btn-primary:hover{opacity:0.88;transform:translateY(-1px)}
+  .btn-ghost{
+    background:transparent;
+    color:var(--text-soft);
+    border:0.5px solid rgba(255,255,255,0.15);
+    padding:0.85rem 2.2rem;
+    border-radius:100px;
+    font-family:var(--font-body);
+    font-size:0.9rem;
+    cursor:pointer;
+    letter-spacing:0.02em;
+    transition:background 0.3s, color 0.3s;
+  }
+  .btn-ghost:hover{background:var(--surface);color:var(--text)}
+  .scroll-hint{
+    position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+    opacity:0;
+    animation:fade-up 1s 2s forwards;
+  }
+  .scroll-hint span{font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-faint)}
+  .scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--text-faint),transparent);animation:pulse-line 2s ease-in-out infinite}
+  @keyframes pulse-line{0%,100%{opacity:0.4;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.2)}}
+  @keyframes fade-up{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  section{padding:7rem 3rem;max-width:1200px;margin:0 auto;position:relative}
+  .section-full{max-width:100%;padding-left:0;padding-right:0}
+  .section-label{
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent-dim);
+    margin-bottom:1.5rem;
+  }
+  #tension{text-align:center}
+  .tension-headline{
+    font-family:var(--font-display);
+    font-size:clamp(2rem,4.5vw,3.5rem);
+    font-weight:400;
+    line-height:1.2;
+    max-width:680px;
+    margin:0 auto 1.5rem;
+    color:var(--text);
+  }
+  .tension-headline em{font-style:italic;color:var(--text-soft)}
+  .tension-sub{
+    font-size:1rem;
+    color:var(--text-soft);
+    font-weight:300;
+    max-width:440px;
+    margin:0 auto;
+  }
+  .divider{
+    width:1px;height:80px;
+    background:linear-gradient(to bottom,transparent,rgba(255,255,255,0.15),transparent);
+    margin:3rem auto;
+  }
+  #demo{
+    padding:5rem 0;
+    background:linear-gradient(180deg,var(--paper) 0%,#0d0d18 50%,var(--paper) 100%);
+    max-width:100%;
+    overflow:hidden;
+  }
+  .demo-inner{max-width:1200px;margin:0 auto;padding:0 3rem}
+  .demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+  .demo-copy{max-width:420px}
+  .demo-headline{
+    font-family:var(--font-display);
+    font-size:clamp(2rem,3.5vw,2.8rem);
+    font-weight:400;
+    line-height:1.2;
+    margin-bottom:1rem;
+    color:var(--text);
+  }
+  .demo-headline em{font-style:italic;color:var(--accent)}
+  .demo-body{font-size:0.95rem;color:var(--text-soft);font-weight:300;line-height:1.8}
+  .demo-visual{position:relative;display:flex;justify-content:center}
+  .phone{
+    width:220px;
+    background:#0e0e18;
+    border-radius:32px;
+    border:1px solid rgba(255,255,255,0.1);
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 40px 80px rgba(0,0,0,0.6),0 0 0 0.5px rgba(255,255,255,0.06),inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .phone-notch{
+    width:80px;height:22px;
+    background:#0a0a10;
+    border-radius:0 0 14px 14px;
+    margin:0 auto;
+  }
+  .phone-screen{padding:0.75rem 0.75rem 1.5rem;min-height:420px;position:relative}
+  .app-header{
+    display:flex;align-items:center;gap:0.5rem;
+    padding:0.5rem 0;margin-bottom:0.75rem;
+  }
+  .app-icon{
+    width:28px;height:28px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;
+  }
+  .app-icon-ig{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+  .app-name{font-size:12px;font-weight:500;color:var(--text)}
+  .app-time{font-size:10px;color:var(--text-faint);margin-left:auto}
+  .ig-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-bottom:0.5rem}
+  .ig-cell{aspect-ratio:1;border-radius:2px}
+  .ig-c1{background:linear-gradient(135deg,#667eea,#764ba2)}
+  .ig-c2{background:linear-gradient(135deg,#f093fb,#f5576c)}
+  .ig-c3{background:linear-gradient(135deg,#4facfe,#00f2fe)}
+  .ig-c4{background:linear-gradient(135deg,#43e97b,#38f9d7)}
+  .ig-c5{background:linear-gradient(135deg,#fa709a,#fee140)}
+  .ig-c6{background:linear-gradient(135deg,#a18cd1,#fbc2eb)}
+  .intercept{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    background:rgba(8,8,16,0.92);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-top:0.5px solid rgba(168,153,245,0.3);
+    padding:1rem 0.75rem 1.25rem;
+    border-radius:0 0 28px 28px;
+    transform:translateY(100%);
+    transition:transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .intercept.visible{transform:translateY(0)}
+  .intercept-dot{
+    width:32px;height:3px;
+    background:rgba(255,255,255,0.15);
+    border-radius:2px;
+    margin:0 auto 0.85rem;
+  }
+  .intercept-logo{
+    font-family:var(--font-display);
+    font-size:0.85rem;
+    color:var(--accent);
+    margin-bottom:0.5rem;
+  }
+  .intercept-msg{font-size:11px;color:var(--text);line-height:1.5;margin-bottom:0.75rem}
+  .intercept-msg strong{color:var(--accent);font-weight:500}
+  .intercept-actions{display:flex;gap:0.5rem}
+  .ia-btn{
+    flex:1;padding:0.5rem 0;
+    border-radius:8px;
+    border:none;
+    font-size:10px;font-weight:500;
+    cursor:pointer;
+    font-family:var(--font-body);
+    letter-spacing:0.02em;
+    transition:opacity 0.2s;
+  }
+  .ia-btn:hover{opacity:0.8}
+  .ia-yes{background:var(--accent);color:#0a0a0f}
+  .ia-no{background:var(--surface-hi);color:var(--text-soft);border:0.5px solid rgba(255,255,255,0.1)}
+  #chat{padding:7rem 3rem}
+  .chat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;max-width:1000px;margin:0 auto}
+  .chat-window{
+    background:rgba(14,14,22,0.8);
+    border:0.5px solid rgba(255,255,255,0.08);
+    border-radius:24px;
+    padding:1.5rem;
+    min-height:340px;
+    display:flex;flex-direction:column;gap:0.85rem;
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  }
+  .chat-header{
+    display:flex;align-items:center;gap:0.6rem;
+    padding-bottom:1rem;
+    border-bottom:0.5px solid rgba(255,255,255,0.06);
+    margin-bottom:0.25rem;
+  }
+  .chat-avatar{
+    width:28px;height:28px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--teal));
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-size:12px;color:#0a0a0f;
+  }
+  .chat-name{font-size:12px;font-weight:500;color:var(--text)}
+  .chat-status{font-size:10px;color:var(--teal);margin-left:auto}
+  .msg{display:flex;flex-direction:column;gap:0.25rem;opacity:0;animation:msg-appear 0.4s ease forwards}
+  .msg-bubble{
+    max-width:85%;
+    padding:0.6rem 0.85rem;
+    border-radius:14px;
+    font-size:12px;
+    line-height:1.5;
+  }
+  .msg-notice .msg-bubble{
+    background:var(--surface-mid);
+    border:0.5px solid rgba(168,153,245,0.15);
+    color:var(--text);
+    align-self:flex-start;
+    border-bottom-left-radius:4px;
+  }
+  .msg-user .msg-bubble{
+    background:rgba(168,153,245,0.2);
+    border:0.5px solid rgba(168,153,245,0.25);
+    color:var(--text);
+    align-self:flex-end;
+    border-bottom-right-radius:4px;
+  }
+  .msg-user{align-items:flex-end}
+  @keyframes msg-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .typing-dots{display:flex;gap:3px;align-items:center;padding:0.5rem 0}
+  .typing-dots span{
+    width:4px;height:4px;border-radius:50%;
+    background:var(--text-faint);
+    animation:blink 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2){animation-delay:0.2s}
+  .typing-dots span:nth-child(3){animation-delay:0.4s}
+  @keyframes blink{0%,80%,100%{opacity:0.3}40%{opacity:1}}
+  #insights{text-align:center;padding:5rem 0}
+  .insights-head{font-family:var(--font-display);font-size:clamp(2rem,4vw,3rem);font-weight:400;max-width:600px;margin:0 auto 1rem;color:var(--text)}
+  .insights-sub{font-size:0.95rem;color:var(--text-soft);font-weight:300;max-width:400px;margin:0 auto 4rem}
+  .cards-track{
+    display:flex;gap:1.5rem;
+    overflow-x:auto;
+    padding:1rem 3rem 2rem;
+    scrollbar-width:none;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .icard{
+    min-width:240px;max-width:280px;flex:0 0 auto;
+    background:var(--surface);
+    border:0.5px solid rgba(255,255,255,0.08);
+    border-radius:20px;
+    padding:1.5rem;
+    text-align:left;
+    position:relative;
+    overflow:hidden;
+    transition:transform 0.3s, border-color 0.3s;
+  }
+  .icard:hover{transform:translateY(-4px);border-color:rgba(168,153,245,0.3)}
+  .icard::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(168,153,245,0.4),transparent);
+  }
+  .icard-icon{font-size:1.2rem;margin-bottom:1rem}
+  .icard-title{font-size:0.85rem;font-weight:500;color:var(--text);margin-bottom:0.4rem}
+  .icard-body{font-size:0.78rem;color:var(--text-soft);line-height:1.6;font-weight:300}
+  .icard-metric{
+    margin-top:1rem;padding-top:1rem;
+    border-top:0.5px solid rgba(255,255,255,0.06);
+    font-size:0.7rem;color:var(--text-faint);letter-spacing:0.04em;
+  }
+  .icard-metric strong{color:var(--accent);font-weight:500}
+  #philosophy{padding:8rem 3rem;text-align:center}
+  .philosophy-line{
+    font-family:var(--font-display);
+    font-size:clamp(1.8rem,4vw,3rem);
+    font-weight:400;
+    line-height:1.3;
+    max-width:720px;
+    margin:0 auto;
+    color:var(--text);
+    opacity:0.2;
+    transition:opacity 1.5s ease;
+  }
+  .philosophy-line.lit{opacity:1}
+  .philosophy-line em{font-style:italic;color:var(--accent)}
+  .philosophy-spacer{height:4rem}
+  #cta{
+    padding:8rem 3rem;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  #cta::before{
+    content:'';
+    position:absolute;
+    width:600px;height:600px;
+    background:radial-gradient(circle,rgba(130,100,255,0.15) 0%,transparent 70%);
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    pointer-events:none;
+    animation:breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{transform:translate(-50%,-50%) scale(1);opacity:0.8}
+    50%{transform:translate(-50%,-50%) scale(1.1);opacity:1}
+  }
+  .cta-headline{
+    font-family:var(--font-display);
+    font-size:clamp(2.5rem,5vw,4rem);
+    font-weight:400;
+    color:var(--text);
+    margin-bottom:1rem;
+    position:relative;z-index:1;
+  }
+  .cta-sub{font-size:1rem;color:var(--text-soft);font-weight:300;margin-bottom:2.5rem;position:relative;z-index:1}
+  .cta-actions{display:flex;gap:1rem;justify-content:center;position:relative;z-index:1;flex-wrap:wrap}
+  .waitlist-input{
+    background:var(--surface);
+    border:0.5px solid rgba(255,255,255,0.12);
+    color:var(--text);
+    padding:0.85rem 1.4rem;
+    border-radius:100px;
+    font-family:var(--font-body);
+    font-size:0.9rem;
+    outline:none;
+    width:260px;
+    transition:border-color 0.3s;
+  }
+  .waitlist-input:focus{border-color:rgba(168,153,245,0.5)}
+  .waitlist-input::placeholder{color:var(--text-faint)}
+  footer{
+    padding:3rem;
+    border-top:0.5px solid rgba(255,255,255,0.06);
+    display:flex;justify-content:space-between;align-items:center;
+    max-width:1200px;margin:0 auto;
+  }
+  .footer-logo{font-family:var(--font-display);font-size:1.1rem;color:var(--text-soft)}
+  .footer-links{display:flex;gap:2rem}
+  .footer-links a{font-size:0.78rem;color:var(--text-faint);text-decoration:none;letter-spacing:0.04em;transition:color 0.3s}
+  .footer-links a:hover{color:var(--text-soft)}
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity 0.9s ease,transform 0.9s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  .reveal-delay-1{transition-delay:0.1s}
+  .reveal-delay-2{transition-delay:0.2s}
+  .reveal-delay-3{transition-delay:0.3s}
+  @media(max-width:768px){
+    .demo-grid,.chat-grid{grid-template-columns:1fr}
+    nav{padding:1.25rem 1.5rem}
+    section{padding:5rem 1.5rem}
+    .cards-track{padding:1rem 1.5rem 2rem}
+    footer{flex-direction:column;gap:1.5rem;text-align:center}
+    .footer-links{flex-wrap:wrap;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Notice</div>
+  <div class="nav-links">
+    <a href="#demo">Product</a>
+    <a href="#philosophy">Why</a>
+    <a href="#cta" class="nav-cta">Early Access</a>
+  </div>
+</nav>
+
+<section id="hero" style="max-width:100%;padding-left:0;padding-right:0;height:100vh;min-height:700px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;position:relative;">
+  <div class="hero-canvas">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Your phone has been talking. You haven't been listening.</p>
+    <h1 class="hero-headline">Direction<br>over <em>distraction.</em></h1>
+    <p class="hero-sub">Notice learns what you actually want. Then quietly reshapes your digital world around it.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Request Early Access</button>
+      <button class="btn-ghost" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">See how it works</button>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<section id="tension">
+  <div class="reveal">
+    <p class="section-label">The problem we don't talk about</p>
+    <h2 class="tension-headline">You don't have a distraction problem.<br><em>You have a direction problem.</em></h2>
+    <div class="divider"></div>
+    <p class="tension-sub">Screen time apps count minutes. Blockers create friction. Neither asks the real question: what do you actually want to be doing right now?</p>
+  </div>
+</section>
+
+<section id="demo" style="padding:5rem 0;background:linear-gradient(180deg,#06060c 0%,#0d0d18 50%,#06060c 100%);max-width:100%;overflow:hidden;">
+  <div class="demo-inner">
+    <div class="demo-grid reveal">
+      <div class="demo-copy">
+        <p class="section-label">The intercept</p>
+        <h2 class="demo-headline">Opens Instagram.<br><em>Meets Notice.</em></h2>
+        <p class="demo-body" style="margin-bottom:1rem">Before the scroll begins, Notice appears. Not to block. Not to shame. Just to ask.</p>
+        <p class="demo-body">One question. Seven seconds. Enough to make it a choice rather than a reflex.</p>
+      </div>
+      <div class="demo-visual">
+        <div class="phone" id="phone-demo">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="app-header">
+              <div class="app-icon app-icon-ig">📸</div>
+              <span class="app-name">Instagram</span>
+              <span class="app-time">Now</span>
+            </div>
+            <div class="ig-grid">
+              <div class="ig-cell ig-c1"></div>
+              <div class="ig-cell ig-c2"></div>
+              <div class="ig-cell ig-c3"></div>
+              <div class="ig-cell ig-c4"></div>
+              <div class="ig-cell ig-c5"></div>
+              <div class="ig-cell ig-c6"></div>
+            </div>
+            <div class="intercept" id="intercept">
+              <div class="intercept-dot"></div>
+              <div class="intercept-logo">Notice</div>
+              <p class="intercept-msg">You were about to scroll for <strong>~22 minutes.</strong><br>You said you wanted to work on your project today.</p>
+              <div class="intercept-actions">
+                <button class="ia-btn ia-no" id="ia-later">Still here</button>
+                <button class="ia-btn ia-yes" id="ia-yes">Fair trade.</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="chat" style="padding:6rem 3rem;">
+  <div class="chat-grid reveal">
+    <div>
+      <p class="section-label">The conversation</p>
+      <h2 class="demo-headline" style="margin-bottom:1rem">Perceptive.<br><em>Not preachy.</em></h2>
+      <p class="demo-body" style="margin-bottom:1rem">Notice doesn't lecture. It listens. It asks the questions a really good friend would ask — at exactly the right moment.</p>
+      <p class="demo-body">Over time, it builds a picture of what you value. Then it uses that to nudge your environment, not your willpower.</p>
+    </div>
+    <div class="chat-window" id="chat-window">
+      <div class="chat-header">
+        <div class="chat-avatar">N</div>
+        <span class="chat-name">Notice</span>
+        <span class="chat-status">● active</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="insights" style="max-width:100%;padding:5rem 0;text-align:center;">
+  <div class="reveal" style="padding:0 3rem">
+    <p class="section-label" style="text-align:center">What Notice learns</p>
+    <h2 class="insights-head">Everything has a pattern.<br>Most patterns have a cost.</h2>
+    <p class="insights-sub">Notice surfaces the invisible. Not to judge. Just to make it legible.</p>
+  </div>
+  <div class="cards-track reveal reveal-delay-1">
+    <div class="icard">
+      <div class="icard-icon">◎</div>
+      <div class="icard-title">Deep work windows</div>
+      <div class="icard-body">You do your best thinking between 9 and 11am. Your phone disagrees — 14 notifications land before 9:30.</div>
+      <div class="icard-metric">Avg. interruptions: <strong>14</strong> · Cost: <strong>~52 min</strong></div>
+    </div>
+    <div class="icard">
+      <div class="icard-icon">⟳</div>
+      <div class="icard-title">The reflex loop</div>
+      <div class="icard-body">79% of your Instagram opens happen within 3 minutes of putting your phone down. You're not bored. You're habituated.</div>
+      <div class="icard-metric">Avg. session: <strong>18 min</strong> · Intended: <strong>2 min</strong></div>
+    </div>
+    <div class="icard">
+      <div class="icard-icon">↑</div>
+      <div class="icard-title">Algorithm restock</div>
+      <div class="icard-body">Notice has been quietly shifting what surfaces in your feeds — toward the topics you said matter, away from what just keeps you scrolling.</div>
+      <div class="icard-metric">Alignment score: <strong>+34%</strong> · This week</div>
+    </div>
+    <div class="icard">
+      <div class="icard-icon">◈</div>
+      <div class="icard-title">Mood drift</div>
+      <div class="icard-body">Three of your last five evening scroll sessions ended with you feeling worse than when you started. Notice noticed.</div>
+      <div class="icard-metric">Positive sessions: <strong>40%</strong> → <strong>71%</strong></div>
+    </div>
+  </div>
+</section>
+
+<section id="philosophy" style="padding:8rem 3rem;text-align:center;">
+  <p class="philosophy-line" id="phil-1">Not a blocker.<br>Not a tracker.<br>Not a wellness app.</p>
+  <div class="philosophy-spacer"></div>
+  <p class="philosophy-line" id="phil-2">Something closer to a <em>perceptive friend</em><br>who happens to live inside your phone.</p>
+  <div class="philosophy-spacer"></div>
+  <p class="philosophy-line" id="phil-3">One that asks better questions<br>than your screen-time report ever did.</p>
+</section>
+
+<section id="cta">
+  <h2 class="cta-headline reveal">You already know<br>what you want.</h2>
+  <p class="cta-sub reveal reveal-delay-1">Let Notice help you get there.</p>
+  <div class="cta-actions reveal reveal-delay-2">
+    <input class="waitlist-input" placeholder="your@email.com" type="email" id="waitlist-email">
+    <button class="btn-primary" onclick="handleWaitlist()">Join the waitlist</button>
+  </div>
+  <p id="waitlist-confirm" style="font-size:0.85rem;color:var(--teal);margin-top:1rem;opacity:0;transition:opacity 0.5s;font-weight:300">You're in. We'll be in touch.</p>
+</section>
+
+<footer>
+  <div class="footer-logo">Notice</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Twitter</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+const pContainer=document.getElementById('particles');
+for(let i=0;i<30;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const x=Math.random()*100;
+  const duration=8+Math.random()*14;
+  const delay=-Math.random()*20;
+  const drift=(Math.random()-0.5)*80+'px';
+  p.style.cssText=`left:${x}%;animation-duration:${duration}s;animation-delay:${delay}s;--drift:${drift};opacity:${0.2+Math.random()*0.4}`;
+  pContainer.appendChild(p);
+}
+
+const revealEls=document.querySelectorAll('.reveal');
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}});
+},{threshold:0.15});
+revealEls.forEach(el=>io.observe(el));
+
+const philLines=document.querySelectorAll('.philosophy-line');
+const philObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting)e.target.classList.add('lit');
+    else e.target.classList.remove('lit');
+  });
+},{threshold:0.5});
+philLines.forEach(l=>philObs.observe(l));
+
+const intercept=document.getElementById('intercept');
+let interceptShown=false;
+const phoneObs=new IntersectionObserver((entries)=>{
+  if(entries[0].isIntersecting&&!interceptShown){
+    interceptShown=true;
+    setTimeout(()=>intercept.classList.add('visible'),800);
+  }
+},{threshold:0.5});
+phoneObs.observe(document.getElementById('phone-demo'));
+
+document.getElementById('ia-yes').addEventListener('click',()=>{
+  intercept.style.transition='transform 0.3s cubic-bezier(0.4,0,1,1)';
+  intercept.classList.remove('visible');
+  setTimeout(()=>{
+    intercept.style.transition='transform 0.5s cubic-bezier(0.16,1,0.3,1)';
+    setTimeout(()=>intercept.classList.add('visible'),2000);
+  },1500);
+});
+document.getElementById('ia-later').addEventListener('click',()=>{
+  const msg=intercept.querySelector('.intercept-msg');
+  msg.innerHTML='Cool. The reels will still be there later.<br><span style="color:var(--text-faint);font-size:10px">Notice is watching the pattern.</span>';
+});
+
+const msgs=[
+  {side:'notice',text:"Hey — quick one. You've opened Twitter four times in the last hour. What's going on?"},
+  {side:'user',text:"I don't know. Bored I think. Or procrastinating."},
+  {side:'notice',text:"What's the thing you're avoiding?"},
+  {side:'user',text:"That deck I need to finish. It's just… big."},
+  {side:'notice',text:"Want to do 20 minutes on it right now? I'll hold everything else."},
+];
+const chatWindow=document.getElementById('chat-window');
+let msgIndex=0;
+function addMsg(){
+  if(msgIndex>=msgs.length)return;
+  const m=msgs[msgIndex];
+  const div=document.createElement('div');
+  div.className=`msg msg-${m.side}`;
+  div.style.animationDelay='0s';
+  const bubble=document.createElement('div');
+  bubble.className='msg-bubble';
+  bubble.textContent=m.text;
+  div.appendChild(bubble);
+  chatWindow.appendChild(div);
+  chatWindow.scrollTop=chatWindow.scrollHeight;
+  msgIndex++;
+  if(msgIndex<msgs.length){
+    const td=document.createElement('div');
+    td.className='msg msg-notice';
+    td.innerHTML='<div class="typing-dots"><span></span><span></span><span></span></div>';
+    chatWindow.appendChild(td);
+    setTimeout(()=>{
+      if(chatWindow.contains(td))chatWindow.removeChild(td);
+      addMsg();
+    },msgs[msgIndex].side==='notice'?1600:900);
+  }
+}
+const chatObs=new IntersectionObserver((entries)=>{
+  if(entries[0].isIntersecting){
+    chatObs.unobserve(entries[0].target);
+    setTimeout(addMsg,600);
+  }
+},{threshold:0.4});
+chatObs.observe(chatWindow);
+
+function handleWaitlist(){
+  const email=document.getElementById('waitlist-email').value;
+  if(!email||!email.includes('@'))return;
+  document.getElementById('waitlist-confirm').style.opacity='1';
+  document.getElementById('waitlist-email').value='';
+}
+
+window.addEventListener('mousemove',(e)=>{
+  const x=(e.clientX/window.innerWidth-0.5)*20;
+  const y=(e.clientY/window.innerHeight-0.5)*20;
+  const a=document.querySelector('.orb-a');
+  const b=document.querySelector('.orb-b');
+  const c=document.querySelector('.orb-c');
+  if(a)a.style.transform=`translate(${x*1.2}px,${y*1.2}px)`;
+  if(b)b.style.transform=`translate(${-x*0.8}px,${-y*0.8}px)`;
+  if(c)c.style.transform=`translate(${x*0.5}px,${y*1.5}px)`;
+});
+</script>
+</body>
+</html>
